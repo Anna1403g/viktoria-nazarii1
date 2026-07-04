@@ -1,0 +1,506 @@
+/* ========================================== */
+/* 1. БАЗОВІ НАЛАШТУВАННЯ                     */
+/* ========================================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    font-family: 'Montserrat', sans-serif;
+    background-color: #12100f; /* Елегантне темне тло на ПК навколо телефона */
+    color: #2c2927;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+h1, h2, h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 400;
+}
+
+/* ========================================== */
+/* 2. АДАПТИВНИЙ КОНВЕРТ (ПОВНІСТЮ ГУМОВИЙ)    */
+/* ========================================== */
+.envelope-wrapper {
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    background: radial-gradient(circle, #f7f3ed 0%, #cfc2b5 100%);
+    display: flex; justify-content: center; align-items: center;
+    z-index: 100; padding: 20px;
+    transition: opacity 0.6s ease, visibility 0.6s;
+}
+
+/* Обмежувач розміру — тепер конверт завжди буде пропорційним */
+.envelope-container {
+    width: 100%;
+    max-width: 380px;
+    aspect-ratio: 3 / 2; /* Співвідношення сторін як у справжнього конверта */
+    position: relative;
+    perspective: 1000px; /* Для гарного 3D ефекту відкриття */
+}
+
+.envelope {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: #c3b5a9;
+    border-radius: 4px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+    cursor: pointer;
+}
+
+/* Нижній клапан конверта */
+.envelope::before {
+    content: ""; position: absolute; z-index: 5;
+    background-color: #baad9f;
+    bottom: 0; left: 0; width: 100%; height: 60%;
+    clip-path: polygon(0% 100%, 50% 0%, 100% 100%);
+}
+
+/* Лівий клапан */
+.envelope::after {
+    content: ""; position: absolute; z-index: 4;
+    background-color: #b3a597;
+    top: 0; left: 0; width: 60%; height: 100%;
+    clip-path: polygon(0% 0%, 100% 50%, 0% 100%);
+}
+
+/* Правий клапан */
+.envelope .pocket {
+    position: absolute; z-index: 4; top: 0; right: 0;
+    width: 60%; height: 100%;
+    background-color: #b8aa9c;
+    clip-path: polygon(100% 0%, 0% 50%, 100% 100%);
+}
+
+/* Верхній клапан, який відкривається */
+.envelope .flap {
+    position: absolute; top: 0; left: 0; width: 100%; height: 55%;
+    background-color: #c9bdae;
+    clip-path: polygon(0% 0%, 50% 100%, 100% 0%);
+    transform-origin: top; z-index: 6;
+    transition: transform 0.6s ease-in-out;
+}
+
+/* Сургучна печатка */
+.envelope .seal {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -30%);
+    width: 55px; height: 55px;
+    background-color: #8c2d19; border-radius: 50%; z-index: 7;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    display: flex; justify-content: center; align-items: center;
+    color: #dfba6b; font-size: 0.7rem; font-weight: bold;
+    border: 2px dashed rgba(223, 186, 107, 0.4);
+    transition: transform 0.4s ease, opacity 0.3s;
+}
+
+/* Лист всередині */
+.envelope .letter {
+    position: absolute; top: 5%; left: 5%;
+    width: 90%; height: 90%;
+    background: #fffcf9; z-index: 2; padding: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.letter-inner {
+    text-align: center; border: 1px solid #dfba6b;
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    padding: 10px;
+}
+
+.letter-date { font-size: 0.75rem; letter-spacing: 3px; color: #bfa15f; margin-bottom: 8px; }
+.letter-inner h2 { font-size: 1.4rem; color: #3a3532; line-height: 1.3; font-weight: 400; }
+.letter-click-text { font-size: 0.6rem; letter-spacing: 1px; margin-top: 12px; color: #aaa; text-transform: uppercase; }
+
+/* АНІМАЦІЯ ВІДКРИТТЯ */
+.envelope-wrapper.open .envelope .flap { 
+    transform: rotateX(180deg); 
+    z-index: 1; 
+}
+.envelope-wrapper.open .envelope .seal { 
+    transform: translate(-50%, -100px) scale(0); 
+    opacity: 0; 
+}
+/* Лист вилітає вгору */
+.envelope-wrapper.open .envelope .letter { 
+    transform: translateY(-85%); 
+    z-index: 8; 
+}
+.envelope-wrapper.fade-out { 
+    opacity: 0; 
+    visibility: hidden; 
+}
+
+/* ========================================== */
+/* 3. ОНОВЛЕНИЙ БЕЗБАГОВИЙ КОНВЕРТ (АДАПТИВНИЙ) */
+/* ========================================== */
+.envelope-wrapper {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, #f7f3ed 0%, #cfc2b5 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    padding: 20px;
+    transition: opacity 0.6s ease, visibility 0.6s;
+}
+
+.envelope {
+    position: relative;
+    width: 100%;
+    max-width: 360px; /* Максимальна ширина на великих екранах */
+    aspect-ratio: 3 / 2; /* Пропорція конверта завжди ідеальна */
+    background: #c3b5a9;
+    border-radius: 4px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+    cursor: pointer;
+}
+
+/* Нижня кишеня конверта */
+.envelope::before {
+    content: ""; 
+    position: absolute; 
+    z-index: 5;
+    background-color: #baad9f;
+    bottom: 0; left: 0; width: 100%; height: 60%;
+    clip-path: polygon(0% 100%, 50% 0%, 100% 100%);
+}
+
+/* Лівий клапан */
+.envelope::after {
+    content: ""; 
+    position: absolute; 
+    z-index: 4;
+    background-color: #b3a597;
+    top: 0; left: 0; width: 60%; height: 100%;
+    clip-path: polygon(0% 0%, 100% 50%, 0% 100%);
+}
+
+/* Правий клапан */
+.envelope .pocket {
+    position: absolute; 
+    z-index: 4; 
+    top: 0; right: 0;
+    width: 60%; height: 100%;
+    background-color: #b8aa9c;
+    clip-path: polygon(100% 0%, 0% 50%, 100% 100%);
+}
+
+/* Верхній клапан (що відкривається) */
+.envelope .flap {
+    position: absolute; 
+    top: 0; left: 0; 
+    width: 100%; height: 55%;
+    background-color: #c9bdae;
+    clip-path: polygon(0% 0%, 50% 100%, 100% 0%);
+    transform-origin: top; 
+    z-index: 6;
+    transition: transform 0.4s ease-in-out;
+}
+
+/* Сургучна печатка */
+.envelope .seal {
+    position: absolute; 
+    top: 50%; left: 50%;
+    transform: translate(-50%, -30%);
+    width: 50px; height: 50px;
+    background-color: #8c2d19; 
+    border-radius: 50%; 
+    z-index: 7;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    display: flex; 
+    justify-content: center; 
+    align-items: center;
+    color: #dfba6b; 
+    font-size: 0.65rem; 
+    font-weight: bold;
+    border: 2px dashed rgba(223, 186, 107, 0.4);
+    transition: transform 0.4s ease, opacity 0.3s;
+}
+
+/* Внутрішній лист */
+.envelope .letter {
+    position: absolute; 
+    top: 5%; left: 5%;
+    width: 90%; height: 90%;
+    background: #fffcf9; 
+    z-index: 2; 
+    padding: 10px;
+    transition: transform 0.5s ease-out;
+    display: flex; 
+    justify-content: center; 
+    align-items: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.letter-inner {
+    text-align: center; 
+    border: 1px solid #dfba6b;
+    width: 100%; height: 100%;
+    display: flex; 
+    flex-direction: column; 
+    justify-content: center; 
+    align-items: center;
+    padding: 10px;
+}
+
+.letter-date { font-size: 0.7rem; letter-spacing: 3px; color: #bfa15f; margin-bottom: 5px; }
+.letter-inner h2 { font-size: 1.35rem; color: #3a3532; line-height: 1.2; }
+.letter-click-text { font-size: 0.55rem; letter-spacing: 1px; margin-top: 8px; color: #bbb; text-transform: uppercase; }
+
+/* Анімації відкриття */
+.envelope-wrapper.open .envelope .flap { transform: rotateX(180deg); z-index: 1; }
+.envelope-wrapper.open .envelope .seal { transform: translate(-50%, -100px) scale(0); opacity: 0; }
+.envelope-wrapper.open .envelope .letter { transform: translateY(-85%); z-index: 3; }
+.envelope-wrapper.fade-out { opacity: 0; visibility: hidden; }
+/* ========================================== */
+/* 4. ОДНАКОВЕ ГОРТАННЯ ДЛЯ ВСІХ СЛАЙДІВ (FADE)*/
+/* ========================================== */
+.slide {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    display: flex;
+    flex-direction: column;
+    /* Усі слайди за замовчуванням повністю прозорі */
+    opacity: 0; 
+    visibility: hidden;
+    transition: opacity 0.5s ease, visibility 0.5s ease; /* Ефект як на 1 слайді */
+}
+
+.slide.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Текстуровані весільні фони */
+.slide:nth-child(1) { background: linear-gradient(180deg, #fdfbf7 0%, #eae1d7 100%); }
+.slide:nth-child(2) { background: linear-gradient(180deg, #faf6f0 0%, #e2dad0 100%); }
+.slide:nth-child(3) { background: linear-gradient(180deg, #fdfcfb 0%, #ebe4dc 100%); }
+.slide:nth-child(4) { background: linear-gradient(180deg, #fefcf9 0%, #e6ded5 100%); }
+.slide:nth-child(5) { background: linear-gradient(180deg, #fdfbf7 0%, #dfd6cc 100%); }
+
+/* Верхні медіа-зони для фотографій */
+.slide-hero-image {
+    width: 100%;
+    height: 44vh;
+    position: relative;
+    overflow: hidden;
+}
+
+.wedding-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.img-gradient-overlay {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(to bottom, rgba(0,0,0,0) 60%, rgba(44,41,39,0.08));
+}
+
+/* Прибрано випливання тексту знизу, тепер текст просто з'являється разом зі слайдом */
+.slide-content-box {
+    width: 100%;
+    height: 56vh;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.hero-center {
+    justify-content: center;
+}
+
+/* Скрол для текстових блоків */
+.text-scrollable {
+    width: 100%;
+    overflow-y: auto;
+    max-height: 38vh;
+    padding: 0 5px;
+}
+.text-scrollable p {
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: #4e4742;
+    margin-bottom: 10px;
+}
+
+/* Стилі типографіки */
+.gold-badge {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    color: #bfa15f;
+    margin-bottom: 8px;
+    font-weight: 500;
+}
+
+.main-title {
+    font-size: 2.4rem;
+    line-height: 1.1;
+    color: #332f2c;
+}
+
+.and-sym {
+    color: #bfa15f;
+    font-style: italic;
+    font-size: 1.9rem;
+}
+
+.ornament {
+    color: #dfba6b;
+    font-size: 0.75rem;
+    letter-spacing: 4px;
+    margin: 8px 0;
+}
+
+.wedding-date-text {
+    font-size: 1.05rem;
+    letter-spacing: 2px;
+    color: #332f2c;
+}
+
+.wedding-status {
+    font-size: 0.85rem;
+    letter-spacing: 4px;
+    margin-top: 4px;
+    color: #6e655f;
+}
+
+.wedding-city {
+    font-size: 0.8rem;
+    color: #8c827a;
+    margin-top: 2px;
+}
+
+.slide-content-box h2 {
+    font-size: 1.75rem;
+    color: #332f2c;
+    margin-bottom: 4px;
+}
+
+.gold-line {
+    width: 50px;
+    height: 1px;
+    background-color: #dfba6b;
+    margin: 12px auto;
+}
+
+.details-p { font-size: 0.85rem !important; }
+.slide-content-box h3 {
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+    color: #444;
+}
+
+/* ========================================== */
+/* 5. ТАЙМЛАЙН ПРОГРАМИ                       */
+/* ========================================== */
+.full-page-content {
+    height: 100vh !important;
+    justify-content: flex-start;
+    padding-top: 35px;
+}
+
+.timeline {
+    width: 100%;
+    margin-top: 15px;
+    position: relative;
+    text-align: left;
+    overflow-y: auto;
+    max-height: 72vh;
+    padding-left: 10px;
+}
+
+.timeline::before {
+    content: ''; position: absolute; left: 55px; top: 5px; bottom: 5px;
+    width: 1px; background-color: #dfba6b;
+}
+
+.timeline-item {
+    display: flex; margin-bottom: 18px; position: relative;
+}
+
+.time {
+    min-width: 45px; font-weight: 500; font-size: 0.85rem;
+    color: #bfa15f; text-align: right; padding-top: 2px;
+}
+
+.timeline-item::before {
+    content: ''; position: absolute; left: 52px; top: 7px;
+    width: 7px; height: 7px; background-color: #fdfcfb;
+    border: 1px solid #bfa15f; border-radius: 50%; z-index: 2;
+}
+
+.event-desc { padding-left: 25px; }
+.event-desc h3 {
+    font-family: 'Montserrat', sans-serif; font-size: 0.92rem;
+    font-weight: 500; text-transform: none; margin-bottom: 1px; color: #332f2c;
+}
+.event-desc p { font-size: 0.8rem; color: #7a7069; }
+
+/* ========================================== */
+/* 6. БЛОКИ З RSVP ТА QR КОДОМ                 */
+/* ========================================== */
+.contacts-wrapper {
+    display: flex; flex-direction: column; gap: 6px; width: 100%; margin-bottom: 10px;
+}
+.rsvp-sub { font-size: 0.8rem; font-style: italic; color: #777; }
+.phone-btn {
+    width: 100%; background-color: #fff; border: 1px solid #e5ded6;
+    padding: 8px; border-radius: 20px; color: #332f2c;
+    text-decoration: none; font-size: 0.88rem; font-weight: 500; text-align: center;
+}
+.registry-text { font-size: 0.8rem !important; color: #777 !important; }
+.mail-link { font-size: 0.85rem; color: #bfa15f; text-decoration: none; font-weight: 500; }
+
+.qr-bg-flex {
+    display: flex; justify-content: center; align-items: center; background-color: #dcd4cb;
+}
+.opacity-bg { position: absolute; width: 100%; height: 100%; object-fit: cover; opacity: 0.25; }
+.qr-container-box {
+    position: relative; background: #fff; padding: 12px 18px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1); border-radius: 4px; text-align: center; z-index: 5;
+}
+.qr-title { font-size: 0.6rem; letter-spacing: 2px; color: #888; margin-bottom: 6px; }
+.qr-img { width: 100px; height: 100px; display: block; }
+
+/* ========================================== */
+/* 7. ІНДИКАТОР ВГОРІ ТА ПІДКАЗКИ            */
+/* ========================================== */
+.progress-bar-container {
+    position: fixed; top: 0; left: 0; width: 100%; height: 3px;
+    background-color: rgba(255,255,255,0.1); z-index: 60;
+    opacity: 0; visibility: hidden;
+}
+.progress-bar-container.visible { opacity: 1; visibility: visible; }
+.progress-line { height: 100%; width: 20%; background-color: #dfba6b; transition: width 0.3s ease; }
+
+.tap-hint {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: rgba(44, 41, 39, 0.85); color: #fff;
+    padding: 6px 14px; font-size: 0.75rem; border-radius: 20px;
+    z-index: 55; pointer-events: none; opacity: 0; visibility: hidden;
+    transition: opacity 0.4s;
+}
+.tap-hint.show { opacity: 1; visibility: visible; }
